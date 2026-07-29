@@ -20,15 +20,15 @@ def extract_month(date):
         "September",
         "October",
         "November",
-        "December"
+        "December",
     ]
 
     for month in months:
-
         if month in date:
             return month
 
     return None
+
 
 def upload_holidays():
 
@@ -39,63 +39,29 @@ def upload_holidays():
     points = []
 
     for idx, holiday in enumerate(holidays):
+        month = extract_month(holiday["date"])
 
-        month = extract_month(
-            holiday["date"]
-        )
+        text_content = f"{holiday['occasion']} {holiday['date']} {holiday['category']}"
 
-        text_content = (
-            f"{holiday['occasion']} "
-            f"{holiday['date']} "
-            f"{holiday['category']}"
-        )
-
-        vector = create_embedding(
-            text_content
-        )
-
+        vector = create_embedding(text_content)
 
         points.append(
-
             PointStruct(
-
                 id=idx,
-
                 vector=vector,
-
                 payload={
-
-                    "occasion":
-                    holiday["occasion"],
-
-                    "date":
-                    holiday["date"],
-
-                    "month":
-                    month,
-
-                    "category":
-                    holiday["category"]
-
-                }
-
+                    "occasion": holiday["occasion"],
+                    "date": holiday["date"],
+                    "month": month,
+                    "category": holiday["category"],
+                },
             )
-
         )
 
+    client.upsert(collection_name=COLLECTION_NAME, points=points)
 
-    client.upsert(
+    print("Holiday upload completed")
 
-        collection_name=COLLECTION_NAME,
-
-        points=points
-
-    )
-
-    print(
-        "Holiday upload completed"
-    )
 
 if __name__ == "__main__":
-
     upload_holidays()

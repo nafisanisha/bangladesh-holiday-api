@@ -15,44 +15,20 @@ def search(query: str):
 
     month = detect_month(query)
 
-    results = search_holidays(
-        vector,
-        limit=15
-    )
+    results = search_holidays(vector, limit=15)
 
     if month:
+        results = [item for item in results if item.payload.get("month") == month]
 
-        results = [
-            item
-            for item in results
-            if item.payload.get("month") == month
-        ]
-
-    matched = exact_match(
-        query,
-        results
-    )
-
+    matched = exact_match(query, results)
 
     if matched:
         results = matched
 
     return {
-
         "query": query,
-
         "detected_month": month,
-
         "results": [
-
-            {
-                "score": round(item.score,3),
-                "holiday": item.payload
-            }
-
-
-            for item in results
-
-        ]
-
+            {"score": round(item.score, 3), "holiday": item.payload} for item in results
+        ],
     }

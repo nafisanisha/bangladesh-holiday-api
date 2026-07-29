@@ -10,18 +10,18 @@ MONTHS = [
     "September",
     "October",
     "November",
-    "December"
+    "December",
 ]
+
 
 def detect_month(query):
 
     for month in MONTHS:
-
         if month.lower() in query.lower():
-
             return month
 
     return None
+
 
 def exact_match(query, results):
 
@@ -29,17 +29,10 @@ def exact_match(query, results):
 
     matches = []
 
-
     for item in results:
-
-        occasion = item.payload.get(
-            "occasion",
-            ""
-        ).lower()
-
+        occasion = item.payload.get("occasion", "").lower()
 
         if query in occasion:
-
             matches.append(item)
 
     return matches
