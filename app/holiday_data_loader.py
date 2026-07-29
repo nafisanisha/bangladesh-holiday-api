@@ -2,8 +2,7 @@ from qdrant_client.models import PointStruct
 from app.holiday_parser import parse_holidays
 from app.pdf_loader import extract_pdf_text
 from app.embedding import embedding_service
-from app.qdrant_service import client, COLLECTION_NAME
-import re
+from app.qdrant_service import qdrant_service
 
 
 def extract_month(date):
@@ -58,7 +57,7 @@ def upload_holidays():
             )
         )
 
-    client.upsert(collection_name=COLLECTION_NAME, points=points)
+    qdrant_service.client.upsert(collection_name=qdrant_service.collection_name, points=points)
 
     print("Holiday upload completed")
 
