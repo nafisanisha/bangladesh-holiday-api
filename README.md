@@ -14,63 +14,85 @@ Example:
 The system extracts holiday data from PDF, creates embeddings, stores them in Qdrant, and retrieves relevant results through FastAPI.
 
 ## Architecture
-User Query
-↓
-FastAPI API
-↓
-Sentence Transformer Embedding
-↓
-Qdrant Vector Database
-↓
-Holiday Search Result
 
+```
+User Query → FastAPI API → Sentence Transformer Embedding → Qdrant Vector Database → Holiday Search Result
+```
 
 ## Technologies
 
-- Python
+- Python 3.11
 - FastAPI
-- Qdrant
-- Sentence Transformers
-- PDF Processing
+- Qdrant (Cloud)
+- Sentence Transformers (all-MiniLM-L6-v2)
+- PDF Processing (PyMuPDF)
+- Ruff (formatting)
+- uv (package management)
 
 ## Project Structure
 
-
+```
 app/
-├── main.py # FastAPI API
-├── embedding.py # Text embedding
-├── qdrant_service.py # Qdrant operations
-├── search_utils.py # Search utilities
-├── holiday_data_loader.py
-├── holiday_parser.py
-├── pdf_loader.py
-└── config.py
+├── __init__.py
+├── main.py                  # FastAPI app, startup, router include
+├── config.py                # Qdrant credentials from .env
+├── embedding.py             # EmbeddingService (OOP)
+├── qdrant_service.py        # QdrantService (OOP)
+├── search_utils.py          # SearchUtils (OOP)
+├── holiday_data_loader.py   # Standalone script: PDF → embed → Qdrant
+├── holiday_parser.py        # Parse PDF text to structured data
+├── pdf_loader.py            # Extract text from PDF
+└── routers/
+    ├── __init__.py
+    └── search.py            # GET /search endpoint
+```
 
+## Setup
 
-## Run Project
+1. Clone the repo and activate virtual environment:
+   ```bash
+   .venv\Scripts\activate
+   ```
 
-Install dependencies:
+2. Install dependencies:
+   ```bash
+   uv pip install -r requirements.txt
+   ```
+
+3. Ensure `.env` file has Qdrant credentials:
+   ```
+   QDRANT_URL=https://your-instance.qdrant.io
+   QDRANT_API_KEY=your-api-key
+   ```
+
+## Run API
 
 ```bash
-pip install -r requirements.txt
-
-Run API:
-
 uvicorn app.main:app --reload
+```
 
-API Documentation:
+API docs: http://127.0.0.1:8000/docs
 
-http://127.0.0.1:8000/docs
+Example query: `/search?query=December Holiday`
 
-Example Query
-/search?query=December Holiday
+## Data Pipeline
 
-Returns relevant holiday information with date and category.
+Parse the 2026 PDF and upload to Qdrant:
+```bash
+python -m app.holiday_data_loader
+```
 
-Features
-PDF based holiday data processing
-Vector embedding generation
-Qdrant semantic search
-Month based filtering
-Holiday name matching
-FastAPI REST API
+## Formatting
+
+```bash
+ruff format app\
+```
+
+## Features
+
+- PDF-based holiday data processing
+- Vector embedding generation (Sentence Transformers)
+- Semantic search (Qdrant)
+- Month-based filtering
+- Holiday name exact matching
+- FastAPI REST API
