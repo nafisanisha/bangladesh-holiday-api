@@ -1,7 +1,7 @@
 from qdrant_client.models import PointStruct
 from app.holiday_parser import parse_holidays
 from app.pdf_loader import extract_pdf_text
-from app.embedding import create_embedding
+from app.embedding import embedding_service
 from app.qdrant_service import client, COLLECTION_NAME
 import re
 
@@ -43,7 +43,7 @@ def upload_holidays():
 
         text_content = f"{holiday['occasion']} {holiday['date']} {holiday['category']}"
 
-        vector = create_embedding(text_content)
+        vector = embedding_service.create(text_content)
 
         points.append(
             PointStruct(

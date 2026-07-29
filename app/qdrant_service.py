@@ -2,7 +2,7 @@ from qdrant_client import QdrantClient
 from qdrant_client.models import VectorParams, Distance
 
 from app.config import QDRANT_URL, QDRANT_API_KEY
-from app.embedding import VECTOR_SIZE
+from app.embedding import embedding_service
 
 
 client = QdrantClient(url=QDRANT_URL, api_key=QDRANT_API_KEY)
@@ -17,7 +17,7 @@ def create_collection():
     if COLLECTION_NAME not in collections:
         client.create_collection(
             collection_name=COLLECTION_NAME,
-            vectors_config=VectorParams(size=VECTOR_SIZE, distance=Distance.COSINE),
+            vectors_config=VectorParams(size=embedding_service.vector_size, distance=Distance.COSINE),
         )
 
         print("Collection created")

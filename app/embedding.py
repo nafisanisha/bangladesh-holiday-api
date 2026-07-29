@@ -1,12 +1,14 @@
 from sentence_transformers import SentenceTransformer
 
-MODEL = SentenceTransformer("all-MiniLM-L6-v2")
 
-VECTOR_SIZE = MODEL.get_embedding_dimension()
+class EmbeddingService:
+    def __init__(self):
+        self.model = SentenceTransformer("all-MiniLM-L6-v2")
+        self.vector_size = self.model.get_embedding_dimension()
+
+    def create(self, text):
+        vector = self.model.encode(text)
+        return vector.tolist()
 
 
-def create_embedding(text):
-
-    vector = MODEL.encode(text)
-
-    return vector.tolist()
+embedding_service = EmbeddingService()
