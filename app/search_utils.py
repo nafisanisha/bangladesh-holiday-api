@@ -14,25 +14,23 @@ MONTHS = [
 ]
 
 
-def detect_month(query):
+class SearchUtils:
+    def detect_month(self, query):
+        for month in MONTHS:
+            if month.lower() in query.lower():
+                return month
+        return None
 
-    for month in MONTHS:
-        if month.lower() in query.lower():
-            return month
+    def exact_match(self, query, results):
+        query_lower = query.lower().strip()
+        matches = []
 
-    return None
+        for item in results:
+            occasion = item.payload.get("occasion", "").lower()
+            if query_lower in occasion:
+                matches.append(item)
+
+        return matches
 
 
-def exact_match(query, results):
-
-    query = query.lower().strip()
-
-    matches = []
-
-    for item in results:
-        occasion = item.payload.get("occasion", "").lower()
-
-        if query in occasion:
-            matches.append(item)
-
-    return matches
+search_utils = SearchUtils()

@@ -2,7 +2,7 @@ from fastapi import APIRouter
 
 from app.embedding import embedding_service
 from app.qdrant_service import search_holidays
-from app.search_utils import detect_month, exact_match
+from app.search_utils import search_utils
 
 
 router = APIRouter()
@@ -13,14 +13,14 @@ def search(query: str):
 
     vector = embedding_service.create(query)
 
-    month = detect_month(query)
+    month = search_utils.detect_month(query)
 
     results = search_holidays(vector, limit=15)
 
     if month:
         results = [item for item in results if item.payload.get("month") == month]
 
-    matched = exact_match(query, results)
+    matched = search_utils.exact_match(query, results)
 
     if matched:
         results = matched
